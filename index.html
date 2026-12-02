@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель семейных проектов</title>
+<meta name="description" content="TUMAR Family Office — панель семейных проектов: этапы программы, анкеты, документы, встречи и раздел «Для семьи».">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234a3f'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23f1e7d3' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --line:#e3dcd0; --line-strong:#cfc5b4;
+  --text:#1f2421; --muted:#6b6f69; --accent:#234a3f; --accent-soft:#e2ece7; --accent-text:#ffffff;
+  --gold:#a8772f; --gold-soft:#f5ead7; --danger:#a3392e; --danger-soft:#f7e3e0; --ok:#2f6b4a; --ok-soft:#e1efe6;
+  --info:#2d5a85; --info-soft:#e2ebf4;
+  --radius:12px; --shadow:0 1px 2px rgba(30,30,20,.05),0 4px 14px rgba(30,30,20,.05);
+  --serif: "Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151816; --surface:#1d211f; --surface-2:#252a27; --line:#2f3532; --line-strong:#3f4642;
+    --text:#ebe8e1; --muted:#9da29c; --accent:#7fb8a4; --accent-soft:#22352e; --accent-text:#10201a;
+    --gold:#d6a85c; --gold-soft:#3a2f1e; --danger:#e38a7f; --danger-soft:#3b2421; --ok:#86c79f; --ok-soft:#1f3328;
+    --info:#8db6de; --info-soft:#1f2c3a; --shadow:none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151816; --surface:#1d211f; --surface-2:#252a27; --line:#2f3532; --line-strong:#3f4642;
+  --text:#ebe8e1; --muted:#9da29c; --accent:#7fb8a4; --accent-soft:#22352e; --accent-text:#10201a;
+  --gold:#d6a85c; --gold-soft:#3a2f1e; --danger:#e38a7f; --danger-soft:#3b2421; --ok:#86c79f; --ok-soft:#1f3328;
+  --info:#8db6de; --info-soft:#1f2c3a; --shadow:none; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:28px} h2{font-size:20px} h3{font-size:16px}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand{padding:0 8px}
+.brand .t1{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.06em}
+.brand .t2{font-size:12px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;color:var(--text);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--surface-2)}
+.nav a.on{background:var(--accent-soft);color:var(--accent)}
+.nav svg{width:18px;height:18px;flex:none}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px}
+.main{padding:28px 32px 60px;max-width:1240px;width:100%;min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head .sub{color:var(--muted);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card + .card{margin-top:16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .v{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:13px;margin-top:4px}
+.kpi.warn .v{color:var(--danger)}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.btn{appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:9px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.icon{padding:5px 8px;color:var(--muted)}
+.btn.icon:hover{color:var(--danger)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.link{cursor:pointer} tr.link:hover td{background:var(--surface-2)}
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:80px}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.prog{display:flex;align-items:center;gap:10px}
+.prog b{font-variant-numeric:tabular-nums;font-weight:600;min-width:38px;text-align:right}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.danger{background:var(--danger-soft);color:var(--danger)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.gold{background:var(--gold-soft);color:var(--gold)}
+.chip.info{background:var(--info-soft);color:var(--info)}
+.chip.accent{background:var(--accent-soft);color:var(--accent)}
+.chip button{all:unset;cursor:pointer;margin-left:2px;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.list{display:flex;flex-direction:column}
+.list .it{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border-bottom:none}
+.list .it:hover .tt{color:var(--accent)}
+.date-box{flex:none;width:48px;text-align:center;background:var(--surface-2);border-radius:9px;padding:4px 0;line-height:1.15}
+.date-box .d{font-family:var(--serif);font-size:20px;font-weight:600}
+.date-box .m{font-size:11px;color:var(--muted);text-transform:uppercase}
+.fam-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.fam-card{cursor:pointer;display:flex;flex-direction:column;gap:12px;transition:border-color .15s}
+.fam-card:hover{border-color:var(--accent)}
+.fam-card .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.tabs a.on{color:var(--text);border-color:var(--accent)}
+.tabs a:hover{color:var(--text)}
+.stage{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:12px;overflow:hidden}
+.stage-h{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface-2)}
+.stage-h .num{font-family:var(--serif);font-weight:600;font-size:15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-strong);flex:none}
+.stage.cur .stage-h .num{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.stage.done .stage-h .num{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.stage-h .grow{flex:1;min-width:0}
+.stage-h .res{font-size:13px;color:var(--muted)}
+.checks{padding:6px 16px 10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.check.auto{cursor:default}
+.check .why{font-size:12px;color:var(--muted)}
+.check.is-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=number],select,textarea{
+  font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:6px 9px;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.tbl-edit td{padding:6px 4px}
+.tbl-edit input,.tbl-edit select{padding:5px 7px;font-size:14px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.docbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum{display:flex;gap:22px;flex-wrap:wrap}
+.sum div b{font-family:var(--serif);font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.sum div span{font-size:13px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .dh{padding:6px 8px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2)}
+.cal .dc{min-height:104px;padding:5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal .dc.out{background:var(--surface-2);opacity:.6}
+.cal .dc .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .dc.today .n{color:var(--accent-text);background:var(--accent);border-radius:99px;width:22px;height:22px;display:grid;place-items:center;font-weight:600}
+.ev{font-size:12px;line-height:1.3;padding:3px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.done{background:var(--ok-soft);color:var(--ok)}
+.ev.cancelled{background:var(--surface-2);color:var(--muted);text-decoration:line-through}
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--surface);color:var(--text);width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,20,15,.4)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.notice{background:var(--gold-soft);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13px}
+/* Sheet for family */
+.sheet{background:#fff;color:#1f2421;border:1px solid var(--line);border-radius:6px;padding:40px 44px;max-width:820px;margin:0 auto;box-shadow:var(--shadow)}
+.sheet .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #234a3f;padding-bottom:14px;margin-bottom:20px}
+.sheet .brandline{font-family:var(--serif);letter-spacing:.14em;font-size:13px;color:#234a3f;font-weight:600}
+.sheet h1{font-size:26px;margin-top:4px;color:#1f2421}
+.sheet h3{color:#234a3f;margin:22px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;font-family:var(--sans)}
+.sheet .bar{background:#ece6db} .sheet .bar > i{background:#234a3f}
+.sheet table th{color:#6b6f69;border-color:#e3dcd0} .sheet table td{border-color:#e3dcd0}
+.path{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.path .p{border:1px solid #e3dcd0;border-radius:8px;padding:10px;font-size:13px}
+.path .p .k{font-family:var(--serif);font-weight:600;font-size:16px}
+.path .p.done{background:#e1efe6;border-color:#b9d8c4}
+.path .p.cur{background:#234a3f;color:#fff;border-color:#234a3f}
+.path .p .s{font-size:11px;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin-top:4px}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st.ready{background:#e1efe6;color:#2f6b4a} .st.work{background:#f5ead7;color:#8a5f1f} .st.plan{background:#f1ece4;color:#6b6f69}
+.sheet .foot{margin-top:28px;font-size:12px;color:#6b6f69;border-top:1px solid #e3dcd0;padding-top:12px;font-style:italic}
+.mob-top{display:none}
+@media (max-width: 1080px){ .kpis{grid-template-columns:repeat(3,1fr)} .two{grid-template-columns:1fr} }
+@media (max-width: 820px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mob-top{display:flex;position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;gap:4px;overflow-x:auto}
+  .mob-top a{padding:7px 11px;border-radius:8px;text-decoration:none;color:var(--text);font-weight:500;font-size:14px;white-space:nowrap}
+  .mob-top a.on{background:var(--accent-soft);color:var(--accent)}
+  .main{padding:18px 16px 50px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:23px}
+  .sheet{padding:24px 18px}
+  .path{grid-template-columns:1fr}
+  .cal .dc{min-height:70px} .ev{font-size:10px;padding:2px 4px}
+}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  .side,.mob-top,.tabs,.noprint,.toast{display:none!important}
+  .app{display:block}
+  .main{padding:0;max-width:none}
+  .sheet{border:none;box-shadow:none;padding:0;max-width:none}
+  .sheet h3{break-after:avoid}
+  .sheet table,.path{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="t1">TUMAR</div><div class="t2">Family Office · панель семейных проектов</div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Данные хранятся только в этом браузере. Делайте резервную копию в разделе «Данные».</div>
+  </aside>
+  <div>
+    <nav class="mob-top" id="mobnav"></nav>
+    <main class="main" id="view"></main>
+  </div>
+</div>
+
+<dialog id="dlgNew">
+  <form method="dialog" id="formNew">
+    <h2 style="margin-bottom:6px">Новая семья</h2>
+    <p class="muted small" style="margin:0 0 16px">Программа сформируется автоматически: консультация для каждого участника и шесть семейных сессий.</p>
+    <div class="grid" style="gap:12px">
+      <label class="f">Название семьи<input type="text" name="name" required placeholder="Например, семья Ахметовых"></label>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <label class="f">Родителей (1–4)<input type="number" name="parents" min="1" max="4" value="2" required></label>
+        <label class="f">Детей (0–8)<input type="number" name="children" min="0" max="8" value="4" required></label>
+      </div>
+      <div class="muted small" id="newHours"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:20px">
+      <button class="btn" value="cancel" formnovalidate>Отмена</button>
+      <button class="btn primary" value="ok">Создать</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="fileRestore" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Константы программы (по КП) ================= */
+const KEY = 'tumar_family_dashboard_v1';
+const NORM_HOURS = 25;
+const HOURS = { parent: 1.5, child: 1, family: 3 };
+
+const STAGES = [
+  { id:'I', title:'Ознакомительная консультация', short:'Знакомство', result:'Согласованная программа и график',
+    familyText:'Знакомство с семьёй, цели и приоритеты, состав участников, график, NDA и договор',
+    items:[
+      { id:'i1', text:'Знакомство с семьёй и её историей' },
+      { id:'i2', text:'Цели и приоритеты семьи определены' },
+      { id:'i3', text:'Состав участников и формат работы согласованы' },
+      { id:'i4', text:'График встреч и порядок взаимодействия согласованы' },
+      { id:'i5', text:'Соглашение о конфиденциальности (NDA) подписано', auto:f=>f.nda.status==='signed', hint:'по статусу NDA во вкладке «Документы»' },
+      { id:'i6', text:'Договор подписан', auto:f=>f.contract.status==='signed', hint:'по статусу договора во вкладке «Документы»' },
+    ]},
+  { id:'II', title:'Диагностический анализ семьи', short:'Диагностика', result:'Аналитический отчёт',
+    familyText:'Анкеты и интервью родителей, индивидуальная работа с детьми, анализ семейной системы',
+    items:[
+      { id:'ii1', text:'Анкеты получены', auto:f=>f.members.length>0 && f.members.every(m=>m.survey.status==='received'||m.survey.status==='analyzed'), hint:'по статусам анкет всех участников' },
+      { id:'ii2', text:'Интервью с родителями проведены' },
+      { id:'ii3', text:'Индивидуальная работа с детьми проведена' },
+      { id:'ii4', text:'Анализ семейной системы выполнен' },
+      { id:'ii5', text:'Аналитический отчёт передан семье' },
+    ]},
+  { id:'III', title:'Семейная стратегическая работа', short:'Семейная стратегия', result:'FAMILY STRATEGY REPORT',
+    familyText:'Миссия и ценности, видение на 5, 10 и 20 лет, принципы управления и решений',
+    items:[
+      { id:'iii1', text:'Семейная миссия и ценности сформулированы' },
+      { id:'iii2', text:'Видение семьи на 5, 10 и 20 лет согласовано' },
+      { id:'iii3', text:'Принципы взаимодействия поколений и принятия решений' },
+      { id:'iii4', text:'Карта семьи и ролей готова' },
+      { id:'iii5', text:'Карта семейного управления готова' },
+      { id:'iii6', text:'FAMILY STRATEGY REPORT передан семье' },
+    ]},
+  { id:'IV', title:'Индивидуальные консультации наследников', short:'Наследники', result:'Профиль и дорожная карта',
+    familyText:'Индивидуальные консультации: интересы, сильные стороны, направления роста',
+    items:[
+      { id:'iv1', text:'Персональные профили наследников готовы' },
+      { id:'iv2', text:'Дорожные карты развития на 3–5 лет переданы' },
+    ]},
+  { id:'V', title:'Итоговое семейное консультирование', short:'Итоговое консультирование', result:'Стратегия и план сопровождения',
+    familyText:'Презентация результатов, согласование приоритетов и следующих шагов',
+    items:[
+      { id:'v1', text:'Итоговая презентация результатов проведена' },
+      { id:'v2', text:'Приоритеты и дальнейшие шаги согласованы' },
+      { id:'v3', text:'План дальнейшего сопровождения передан семье' },
+    ]},
+];
+const ALL_ITEMS = STAGES.flatMap(s => s.items.map(it => ({...it, stage:s.id})));
+const RESULTS = [
+  { item:'ii5',  title:'Аналитический отчёт', what:'Состав семьи, особенности каждого члена, ожидания, ресурсы и направления развития' },
+  { item:'iii6', title:'FAMILY STRATEGY REPORT', what:'Миссия, видение, ценности, долгосрочные цели и стратегические приоритеты' },
+  { item:'iii5', title:'Карта семейного управления', what:'Модель взаимодействия поколений и вопросы, требующие согласования' },
+  { item:'iii4', title:'Карта семьи и ролей', what:'Члены семьи, их роли, связи и возможное участие в семейных проектах' },
+  { item:'iv1',  title:'Персональный профиль наследника', what:'Способности, интересы, сильные стороны и перспективы каждого' },
+  { item:'iv2',  title:'Дорожная карта наследника на 3–5 лет', what:'Образование, компетенции, наставничество и практический опыт' },
+  { item:'v3',   title:'План дальнейшего сопровождения', what:'Регулярность семейных встреч, коммуникация и развитие системы преемственности' },
+];
+const SURVEY = { none:'Не отправлена', sent:'Отправлена', received:'Получена', analyzed:'Проанализирована' };
+const SURVEY_CHIP = { none:'', sent:'gold', received:'info', analyzed:'ok' };
+const DOC = { none:'Не отправлен', sent:'Отправлен на подпись', signed:'Подписан' };
+const MAIL_STATUS = { sent:'Отправлено', waiting:'Ждём ответа', replied:'Ответ получен' };
+const MAIL_TYPES = ['Анкета','NDA','Договор','Приглашение на встречу','Отчёт','Другое'];
+const MEET = { planned:'Запланирована', done:'Проведена', cancelled:'Отменена' };
+const ROLE = { parent:'Родитель', child:'Ребёнок', other:'Другое' };
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_N = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MON_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+
+/* ================= Состояние ================= */
+let S = load();
+let calCursor = null;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.families)) return normalize(d); } }catch(e){}
+  return { version:1, families:[] };
+}
+function normalize(d){
+  d.families.forEach(f=>{
+    f.members ||= []; f.meetings ||= []; f.mailings ||= []; f.tags ||= []; f.checks ||= {};
+    f.nda ||= {status:'none',date:''}; f.contract ||= {status:'none',date:''}; f.notes ??= '';
+    f.members.forEach(m=>{ m.survey ||= {status:'none',date:'',link:''}; });
+  });
+  d.version = 1; return d;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Не удалось сохранить в браузере'); } }
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const fam = id => S.families.find(f=>f.id===id);
+
+/* ================= Даты ================= */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return iso(d); };
+const daysBetween = (a,b) => Math.round((parseD(b)-parseD(a))/86400000);
+const fmtD = s => { if(!s) return '—'; const d=parseD(s); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDS = s => { if(!s) return '—'; const d=parseD(s); return `${d.getDate()} ${MON_SHORT[d.getMonth()]}`; };
+const fmtH = h => (Math.round(h*10)/10).toString().replace('.',',') + ' ч';
+
+/* ================= Расчёты ================= */
+const isDone = (f,it) => it.auto ? !!it.auto(f) : !!f.checks[it.id];
+function progress(f){ const d = ALL_ITEMS.filter(it=>isDone(f,it)).length; return { done:d, total:ALL_ITEMS.length, pct: Math.round(d/ALL_ITEMS.length*100) }; }
+function currentStage(f){ return STAGES.find(s => !s.items.every(it=>isDone(f,it))) || null; }
+function stageState(f,s){ const cur=currentStage(f); if(s.items.every(it=>isDone(f,it))) return 'done'; return cur && cur.id===s.id ? 'cur' : 'next'; }
+function memberName(f,id){ const m=f.members.find(x=>x.id===id); return m ? (m.name || ROLE[m.role]) : null; }
+function meetTitle(f,m){ return m.title || 'Встреча'; }
+function hours(f){
+  let planned=0, done=0;
+  f.meetings.forEach(m=>{ const h=Number(m.hours)||0; if(m.status==='planned') planned+=h; else if(m.status==='done') done+=h; });
+  return { planned, done };
+}
+function nextMeeting(f){
+  const t=today();
+  return f.meetings.filter(m=>m.status==='planned' && m.date && m.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0] || null;
+}
+function flags(f){
+  const out=[], t=today();
+  if(f.nda.status!=='signed') out.push({k:'nda', t:'NDA не подписан'});
+  if(f.contract.status!=='signed') out.push({k:'contract', t:'Договор не подписан'});
+  const late = f.members.filter(m=>m.survey.status==='sent' && m.survey.date && daysBetween(m.survey.date,t)>=7);
+  if(late.length) out.push({k:'survey', t: late.length===1 ? `Анкета без ответа 7+ дн.: ${late[0].name||'участник'}` : `Анкеты без ответа 7+ дн.: ${late.length}`});
+  const nodate = f.meetings.filter(m=>m.status==='planned' && !m.date).length;
+  if(nodate) out.push({k:'nodate', t:`Встреч без даты: ${nodate}`});
+  return out;
+}
+
+/* ================= Создание семьи ================= */
+function buildFamily(name, parents, children){
+  const f = { id:uid(), name, createdAt:today(), tags:[], notes:'', checks:{},
+    nda:{status:'none',date:''}, contract:{status:'none',date:''}, members:[], mailings:[], meetings:[] };
+  for(let i=1;i<=parents;i++) f.members.push(newMember(parents>1?`Родитель ${i}`:'Родитель','parent'));
+  for(let i=1;i<=children;i++) f.members.push(newMember(`Ребёнок ${i}`,'child'));
+  f.members.forEach(m=>{
+    if(m.role==='parent') f.meetings.push(newMeeting({title:'Индивидуальная консультация взрослого', memberId:m.id, stage:'II', hours:HOURS.parent}));
+  });
+  f.members.forEach(m=>{
+    if(m.role==='child') f.meetings.push(newMeeting({title:'Индивидуальная консультация ребёнка (с мамой)', memberId:m.id, stage:'IV', hours:HOURS.child}));
+  });
+  const famStages = ['I','III','III','III','III','V'];
+  famStages.forEach((st,i)=> f.meetings.push(newMeeting({title:`Семейная стратегическая сессия ${i+1}`, memberId:'', stage:st, hours:HOURS.family})));
+  return f;
+}
+function newMember(name, role){ return { id:uid(), name, role, email:'', phone:'', survey:{status:'none', date:'', link:''} }; }
+function newMeeting(o){ return Object.assign({ id:uid(), title:'Встреча', memberId:'', stage:'I', date:'', time:'', hours:1, status:'planned', note:'' }, o); }
+
+/* ================= Утилиты ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts = (map, sel) => Object.entries(map).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const progBar = (pct) => `<div class="prog"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`;
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2200); }
+function download(name, text, type){ const b=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
+const stageLabel = id => { const s=STAGES.find(x=>x.id===id); return s ? `${s.id}. ${s.short}` : id; };
+
+/* ================= .ics ================= */
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsFold(line){
+  const enc = new TextEncoder(); const out=[]; let cur='', bytes=0, limit=75;
+  for(const ch of line){ const b=enc.encode(ch).length; if(bytes+b>limit){ out.push(cur); cur=' '+ch; bytes=1+b; limit=75; } else { cur+=ch; bytes+=b; } }
+  out.push(cur); return out.join('\r\n');
+}
+const icsDT = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+function buildICS(pairs){
+  const now=new Date(); const stamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TUMAR Family Office//Family Dashboard 1.0//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  let n=0;
+  pairs.forEach(({f,m})=>{
+    if(!m.date || m.status==='cancelled') return; n++;
+    L.push('BEGIN:VEVENT', `UID:${m.id}@tumar-family-dashboard`, `DTSTAMP:${stamp}`);
+    if(m.time){
+      const [y,mo,d]=m.date.split('-').map(Number), [h,mi]=m.time.split(':').map(Number);
+      const s=new Date(y,mo-1,d,h,mi), e=new Date(s.getTime()+(Number(m.hours)||1)*3600000);
+      L.push(`DTSTART:${icsDT(s)}`, `DTEND:${icsDT(e)}`);
+    } else {
+      L.push(`DTSTART;VALUE=DATE:${m.date.replace(/-/g,'')}`, `DTEND;VALUE=DATE:${addDays(m.date,1).replace(/-/g,'')}`);
+    }
+    const who = m.memberId ? memberName(f,m.memberId) : 'вся семья';
+    L.push(icsFold('SUMMARY:'+icsEsc(`${f.name}: ${meetTitle(f,m)}`)));
+    L.push(icsFold('DESCRIPTION:'+icsEsc(`Участник: ${who}\nЭтап: ${stageLabel(m.stage)}\nДлительность: ${fmtH(Number(m.hours)||0)}\nСтатус: ${MEET[m.status]}`)));
+    L.push('STATUS:CONFIRMED','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return { text: L.join('\r\n')+'\r\n', count:n };
+}
+function exportICS(pairs, name){
+  const {text,count} = buildICS(pairs);
+  if(!count){ toast('Нет встреч с датой для экспорта'); return; }
+  download(name, text, 'text/calendar;charset=utf-8'); toast(`Экспортировано встреч: ${count}`);
+}
+
+/* ================= Иконки ================= */
+const IC = {
+  overview:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  families:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3c3 .1 5.5 2.6 5.5 5.7"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+/* ================= Роутинг ================= */
+function route(){
+  const h = location.hash.replace(/^#\/?/,'').split('/');
+  return { page: h[0] || 'overview', id: h[1], tab: h[2] || 'stages' };
+}
+function renderNav(r){
+  const items=[['overview','Обзор'],['families','Семьи'],['calendar','Календарь'],['data','Данные']];
+  const active = r.page==='family' ? 'families' : r.page;
+  document.getElementById('nav').innerHTML = items.map(([k,t])=>`<a href="#/${k}" class="${active===k?'on':''}">${IC[k]}${t}</a>`).join('');
+  document.getElementById('mobnav').innerHTML = items.map(([k,t])=>`<a href="#/${k}" class="${active===k?'on':''}">${t}</a>`).join('');
+}
+function render(){
+  const r=route(); renderNav(r);
+  const v=document.getElementById('view');
+  const pages = { overview:vOverview, families:vFamilies, family:vFamily, calendar:vCalendar, data:vData };
+  v.innerHTML = (pages[r.page]||vOverview)(r);
+  document.title = r.page==='family' && fam(r.id) ? `${fam(r.id).name} · Панель семейных проектов` : 'Панель семейных проектов';
+}
+window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
+
+/* ================= Обзор ================= */
+function upcoming(days){
+  const t=today(), end=addDays(t,days); const out=[];
+  S.families.forEach(f=>f.meetings.forEach(m=>{ if(m.status==='planned' && m.date && m.date>=t && m.date<=end) out.push({f,m}); }));
+  return out.sort((a,b)=>(a.m.date+(a.m.time||'')).localeCompare(b.m.date+(b.m.time||'')));
+}
+function vOverview(){
+  const fs=S.families;
+  const head = `<div class="head"><div><h1>Обзор</h1><div class="sub">${fmtD(today())} · программа «Семейное консультирование и преемственность поколений»</div></div>
+    <button class="btn primary" data-act="new-family">+ Новая семья</button></div>`;
+  if(!fs.length) return head + emptyState();
+  const active = fs.filter(f=>currentStage(f));
+  const avg = Math.round(fs.reduce((a,f)=>a+progress(f).pct,0)/fs.length);
+  const up7 = upcoming(7);
+  const waiting = fs.reduce((a,f)=>a+f.members.filter(m=>m.survey.status==='sent').length,0);
+  const ndaOpen = fs.filter(f=>f.nda.status!=='signed').length;
+  const kpi = (v,l,warn)=>`<div class="kpi${warn?' warn':''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const rows = fs.map(f=>{
+    const p=progress(f), cs=currentStage(f), nm=nextMeeting(f), fl=flags(f);
+    return `<tr class="link" data-go="#/family/${f.id}">
+      <td><b>${esc(f.name)}</b></td>
+      <td>${cs?`<span class="chip accent">${cs.id}. ${esc(cs.short)}</span>`:'<span class="chip ok">Завершена</span>'}</td>
+      <td style="min-width:150px">${progBar(p.pct)}</td>
+      <td class="small">${nm?`${fmtDS(nm.date)}${nm.time?', '+nm.time:''}<div class="muted">${esc(meetTitle(f,nm))}</div>`:'<span class="muted">—</span>'}</td>
+      <td><div class="chips">${fl.length?fl.map(x=>`<span class="chip danger">${esc(x.t)}</span>`).join(''):'<span class="chip ok">Всё в порядке</span>'}</div></td></tr>`;
+  }).join('');
+  const upList = up7.length ? `<div class="list">${up7.map(({f,m})=>meetItem(f,m)).join('')}</div>` : `<div class="empty">На ближайшие 7 дней встреч нет</div>`;
+  return head + `<div class="kpis">
+      ${kpi(active.length,'Семей в работе')}
+      ${kpi(avg+'%','Средний прогресс')}
+      ${kpi(up7.length,'Встреч за 7 дней')}
+      ${kpi(waiting,'Анкет ожидают ответа', waiting>0)}
+      ${kpi(ndaOpen,'NDA не подписаны', ndaOpen>0)}
+    </div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2>Семьи</h2></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Семья</th><th>Этап</th><th>Прогресс</th><th>Следующая встреча</th><th>Внимание</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="card"><div class="card-h"><h2>Ближайшие встречи</h2><span class="muted small">7 дней</span></div>${upList}</div>
+    </div>`;
+}
+function meetItem(f,m){
+  const d=parseD(m.date); const who = m.memberId ? memberName(f,m.memberId) : 'Вся семья';
+  return `<div class="it" data-go="#/family/${f.id}/meetings"><div class="date-box"><div class="d">${d.getDate()}</div><div class="m">${MON_SHORT[d.getMonth()]}</div></div>
+    <div style="min-width:0"><div class="tt"><b>${esc(f.name)}</b></div><div class="small">${esc(meetTitle(f,m))}</div>
+    <div class="small muted">${m.time||'время не указано'} · ${fmtH(Number(m.hours)||0)} · ${esc(who||'')}</div></div></div>`;
+}
+function emptyState(){
+  return `<div class="card empty"><h2 style="margin-bottom:8px">Пока нет ни одной семьи</h2>
+  <p>Создайте семью, и программа из пяти этапов и 25 часов встреч сформируется автоматически.</p>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="new-family">+ Новая семья</button><button class="btn" data-act="demo">Загрузить пример</button></div></div>`;
+}
+
+/* ================= Семьи ================= */
+function vFamilies(){
+  const head = `<div class="head"><div><h1>Семьи</h1><div class="sub">${S.families.length} в программе</div></div><button class="btn primary" data-act="new-family">+ Новая семья</button></div>`;
+  if(!S.families.length) return head + emptyState();
+  return head + `<div class="fam-cards">${S.families.map(f=>{
+    const p=progress(f), cs=currentStage(f), fl=flags(f), h=hours(f);
+    const parents=f.members.filter(m=>m.role==='parent').length, kids=f.members.filter(m=>m.role==='child').length;
+    return `<div class="card fam-card" data-go="#/family/${f.id}">
+      <div><h2>${esc(f.name)}</h2><div class="muted small">${parents} род. · ${kids} дет. · с ${fmtD(f.createdAt)}</div></div>
+      <div>${cs?`<span class="chip accent">Этап ${cs.id}. ${esc(cs.short)}</span>`:'<span class="chip ok">Программа завершена</span>'}</div>
+      ${progBar(p.pct)}
+      <div class="meta"><span>Проведено ${fmtH(h.done)}</span><span>Запланировано ${fmtH(h.planned)}</span></div>
+      ${fl.length?`<div class="chips">${fl.map(x=>`<span class="chip danger">${esc(x.t)}</span>`).join('')}</div>`:''}
+    </div>`;}).join('')}</div>`;
+}
+
+/* ================= Карточка семьи ================= */
+const TABS = [['stages','Этапы'],['members','Участники и анкеты'],['docs','Документы и рассылка'],['meetings','Встречи программы'],['features','Особенности'],['family','Для семьи']];
+function vFamily(r){
+  const f=fam(r.id);
+  if(!f) return `<div class="card empty">Семья не найдена. <a href="#/families">К списку семей</a></div>`;
+  const p=progress(f), cs=currentStage(f);
+  const tabFn = { stages:tStages, members:tMembers, docs:tDocs, meetings:tMeetings, features:tFeatures, family:tFamilySheet }[r.tab] || tStages;
+  return `<div class="head noprint"><div><div class="small"><a href="#/families">← Семьи</a></div><h1 style="margin-top:4px">${esc(f.name)}</h1>
+    <div class="sub">${cs?`Текущий этап: ${cs.id}. ${esc(cs.title)}`:'Программа завершена'} · выполнено ${p.done} из ${p.total}</div></div>
+    <div style="min-width:220px">${progBar(p.pct)}</div></div>
+    <nav class="tabs">${TABS.map(([k,t])=>`<a href="#/family/${f.id}/${k}" class="${r.tab===k?'on':''}">${t}</a>`).join('')}</nav>
+    ${tabFn(f)}`;
+}
+function tStages(f){
+  return STAGES.map(s=>{
+    const st=stageState(f,s), d=s.items.filter(it=>isDone(f,it)).length;
+    return `<section class="stage ${st}"><div class="stage-h"><div class="num">${s.id}</div><div class="grow"><h3>${esc(s.title)}</h3><div class="res">Результат: ${esc(s.result)}</div></div>
+      <span class="chip ${st==='done'?'ok':st==='cur'?'accent':''}">${d}/${s.items.length}</span></div>
+      <div class="checks">${s.items.map(it=>{ const ok=isDone(f,it);
+        return it.auto
+          ? `<div class="check auto ${ok?'is-done':''}"><input type="checkbox" ${ok?'checked':''} disabled><div><div class="tx">${esc(it.text)}</div><div class="why">Автоматически ${esc(it.hint)}</div></div></div>`
+          : `<label class="check ${ok?'is-done':''}"><input type="checkbox" data-ch="check" data-item="${it.id}" ${ok?'checked':''}><div class="tx">${esc(it.text)}</div></label>`;
+      }).join('')}</div></section>`;
+  }).join('');
+}
+function tMembers(f){
+  const t=today();
+  const rows = f.members.map(m=>{
+    const late = m.survey.status==='sent' && m.survey.date && daysBetween(m.survey.date,t)>=7;
+    return `<tr>
+      <td><input type="text" value="${esc(m.name)}" data-ch="mem" data-id="${m.id}" data-k="name" placeholder="Имя"></td>
+      <td><select data-ch="mem" data-id="${m.id}" data-k="role">${opts(ROLE,m.role)}</select></td>
+      <td><input type="email" value="${esc(m.email)}" data-ch="mem" data-id="${m.id}" data-k="email" placeholder="почта"></td>
+      <td><input type="tel" value="${esc(m.phone)}" data-ch="mem" data-id="${m.id}" data-k="phone" placeholder="телефон"></td>
+      <td><select data-ch="survey" data-id="${m.id}">${opts(SURVEY,m.survey.status)}</select></td>
+      <td class="small" style="white-space:nowrap">${m.survey.date?fmtDS(m.survey.date):'—'}${late?` <span class="chip danger">${daysBetween(m.survey.date,t)} дн.</span>`:''}</td>
+      <td><div class="row" style="flex-wrap:nowrap"><input type="url" value="${esc(m.survey.link)}" data-ch="mem-link" data-id="${m.id}" placeholder="https://…" style="min-width:120px">${m.survey.link?`<a class="btn sm" href="${esc(safeUrl(m.survey.link))}" target="_blank" rel="noopener">Открыть</a>`:''}</div></td>
+      <td><button class="btn icon" title="Удалить участника" data-act="del-member" data-id="${m.id}">${IC.x}</button></td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="card-h"><h2>Участники и анкеты</h2><button class="btn sm" data-act="add-member">+ Участник</button></div>
+    <p class="muted small" style="margin:0 0 10px">Дата фиксируется автоматически при смене статуса анкеты. Когда все анкеты получены, отмечается пункт этапа II.</p>
+    ${f.members.length?`<div class="tbl-wrap"><table class="tbl-edit"><thead><tr><th>Имя</th><th>Роль</th><th>Почта</th><th>Телефон</th><th>Анкета</th><th>Дата</th><th>Ссылка на анкету</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">Участников нет</div>'}</div>`;
+}
+function safeUrl(u){ return /^https?:\/\//i.test(u) ? u : 'https://'+u; }
+function tDocs(f){
+  const doc=(k,title)=>{ const d=f[k];
+    return `<div class="card" style="margin:0"><div class="card-h" style="margin-bottom:10px"><h3>${title}</h3><span class="chip ${d.status==='signed'?'ok':d.status==='sent'?'gold':'danger'}">${DOC[d.status]}</span></div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr"><label class="f">Статус<select data-ch="doc" data-doc="${k}">${opts(DOC,d.status)}</select></label>
+      <label class="f">Дата<input type="date" value="${esc(d.date)}" data-ch="doc-date" data-doc="${k}"></label></div></div>`; };
+  const rows = f.mailings.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>`<tr>
+    <td><input type="date" value="${esc(m.date)}" data-ch="mail" data-id="${m.id}" data-k="date"></td>
+    <td><select data-ch="mail" data-id="${m.id}" data-k="type">${MAIL_TYPES.map(t=>`<option${t===m.type?' selected':''}>${esc(t)}</option>`).join('')}</select></td>
+    <td><input type="text" value="${esc(m.to)}" data-ch="mail" data-id="${m.id}" data-k="to" placeholder="кому"></td>
+    <td><input type="text" value="${esc(m.subject)}" data-ch="mail" data-id="${m.id}" data-k="subject" placeholder="тема"></td>
+    <td><select data-ch="mail" data-id="${m.id}" data-k="status">${opts(MAIL_STATUS,m.status)}</select></td>
+    <td><button class="btn icon" title="Удалить запись" data-act="del-mail" data-id="${m.id}">${IC.x}</button></td></tr>`).join('');
+  return `<div class="docbox">${doc('nda','Соглашение о конфиденциальности (NDA)')}${doc('contract','Договор')}</div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><h2>Журнал рассылки</h2><button class="btn sm" data-act="add-mail">+ Запись</button></div>
+    <p class="muted small" style="margin:0 0 10px">Панель письма не отправляет: здесь фиксируется то, что отправлено вручную.</p>
+    ${f.mailings.length?`<div class="tbl-wrap"><table class="tbl-edit"><thead><tr><th>Дата</th><th>Тип</th><th>Кому</th><th>Тема</th><th>Статус</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">Записей пока нет</div>'}</div>`;
+}
+function tMeetings(f){
+  const h=hours(f);
+  const memOpts = sel => `<option value="">Вся семья</option>` + f.members.map(m=>`<option value="${m.id}"${m.id===sel?' selected':''}>${esc(m.name||ROLE[m.role])}</option>`).join('');
+  const stOpts = sel => STAGES.map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${s.id}</option>`).join('');
+  const rows = f.meetings.map(m=>`<tr>
+    <td><input type="text" value="${esc(m.title)}" data-ch="meet" data-id="${m.id}" data-k="title" style="min-width:190px"></td>
+    <td><select data-ch="meet" data-id="${m.id}" data-k="memberId">${memOpts(m.memberId)}</select></td>
+    <td><select data-ch="meet" data-id="${m.id}" data-k="stage" style="width:64px">${stOpts(m.stage)}</select></td>
+    <td><input type="date" value="${esc(m.date)}" data-ch="meet" data-id="${m.id}" data-k="date"></td>
+    <td><input type="time" value="${esc(m.time)}" data-ch="meet" data-id="${m.id}" data-k="time" style="width:100px"></td>
+    <td><input type="number" min="0" step="0.5" value="${esc(m.hours)}" data-ch="meet" data-id="${m.id}" data-k="hours" style="width:70px"></td>
+    <td><select data-ch="meet" data-id="${m.id}" data-k="status">${opts(MEET,m.status)}</select></td>
+    <td><input type="text" value="${esc(m.note)}" data-ch="meet" data-id="${m.id}" data-k="note" placeholder="заметка" style="min-width:140px"></td>
+    <td><button class="btn icon" title="Удалить встречу" data-act="del-meet" data-id="${m.id}">${IC.x}</button></td></tr>`).join('');
+  return `<div class="card"><div class="sum">
+      <div><b>${fmtH(h.planned)}</b><span>запланировано</span></div>
+      <div><b>${fmtH(h.done)}</b><span>проведено</span></div>
+      <div><b>${fmtH(h.planned+h.done)}</b><span>всего из ${NORM_HOURS} ч по КП</span></div>
+      <div><b>${f.meetings.filter(m=>m.status!=='cancelled').length}</b><span>встреч в программе</span></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2>Встречи программы</h2><div class="row"><button class="btn sm" data-act="ics-family">Экспорт .ics</button><button class="btn sm" data-act="add-meet">+ Встреча</button></div></div>
+    ${f.meetings.length?`<div class="tbl-wrap"><table class="tbl-edit"><thead><tr><th>Встреча</th><th>Участник</th><th>Этап</th><th>Дата</th><th>Время</th><th>Часы</th><th>Статус</th><th>Заметка</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">Встреч нет</div>'}</div>`;
+}
+function tFeatures(f){
+  return `<div class="card"><h2 style="margin-bottom:12px">Название</h2><input type="text" value="${esc(f.name)}" data-ch="fam-name"></div>
+    <div class="card"><div class="card-h"><h2>Особенности работы</h2><span class="chip info">Видны семье</span></div>
+      <div class="chips" style="margin-bottom:10px">${f.tags.length?f.tags.map((t,i)=>`<span class="chip accent">${esc(t)}<button data-act="del-tag" data-i="${i}" title="Удалить">×</button></span>`).join(''):'<span class="muted small">Пока нет</span>'}</div>
+      <form class="row" data-form="tag" style="flex-wrap:nowrap"><input type="text" name="tag" placeholder="Например: встречи по-английски, онлайн по субботам"><button class="btn">Добавить</button></form></div>
+    <div class="card"><div class="card-h"><h2>Внутренние заметки</h2><span class="chip danger">Не видны семье</span></div>
+      <textarea data-ch="fam-notes" placeholder="Наблюдения, договорённости, что важно учесть">${esc(f.notes)}</textarea>
+      <p class="muted small" style="margin:8px 0 0">Диагнозы и медицинские сведения сюда не вносятся.</p></div>
+    <div class="card"><div class="card-h"><div><h2>Удаление семьи</h2><div class="muted small">Удаляются все участники, встречи и записи. Отменить нельзя.</div></div><button class="btn danger" data-act="del-family">Удалить семью</button></div></div>`;
+}
+function resultStatus(f,r){
+  const it = ALL_ITEMS.find(x=>x.id===r.item);
+  if(isDone(f,it)) return ['ready','Готово'];
+  const cs=currentStage(f);
+  return cs && cs.id===it.stage ? ['work','В работе'] : ['plan','В плане'];
+}
+function tFamilySheet(f){
+  const p=progress(f), cs=currentStage(f), nm=nextMeeting(f);
+  const path = STAGES.map(s=>{ const st=stageState(f,s); return `<div class="p ${st}"><div class="k">${s.id}</div><div>${esc(s.short)}</div><div class="s">${st==='done'?'Пройден':st==='cur'?'Сейчас':'Впереди'}</div></div>`; }).join('');
+  const res = RESULTS.map(r=>{ const [c,t]=resultStatus(f,r); return `<tr><td><b>${esc(r.title)}</b><div class="small" style="color:#6b6f69">${esc(r.what)}</div></td><td style="text-align:right"><span class="st ${c}">${t}</span></td></tr>`; }).join('');
+  const who = nm ? (nm.memberId ? memberName(f,nm.memberId) : 'вся семья') : '';
+  return `<div class="row noprint" style="justify-content:space-between;margin-bottom:14px"><p class="muted small" style="margin:0">Этот лист можно показать семье. Внутренние заметки и статусы документов сюда не попадают.</p>
+    <button class="btn primary" data-act="print">Печать или PDF</button></div>
+  <article class="sheet">
+    <div class="top"><div><div class="brandline">TUMAR FAMILY OFFICE</div><h1>${esc(f.name)}</h1><div style="color:#6b6f69;font-size:14px">Семейное консультирование и преемственность поколений</div></div>
+      <div style="text-align:right;font-size:13px;color:#6b6f69">на ${fmtD(today())}</div></div>
+    <h3 style="margin-top:0">Прогресс программы</h3>
+    <div style="max-width:420px">${progBar(p.pct)}</div>
+    <div style="font-size:14px;margin-top:6px">${cs?`Сейчас идёт этап ${cs.id}: <b>${esc(cs.title)}</b>. ${esc(cs.familyText)}.`:'<b>Программа завершена.</b> Семья получила согласованную стратегию и план сопровождения.'}</div>
+    <h3>Путь по этапам</h3><div class="path">${path}</div>
+    <h3>Что получает семья</h3><table><tbody>${res}</tbody></table>
+    <h3>Ближайшая встреча</h3>
+    <div style="font-size:14px">${nm?`<b>${fmtD(nm.date)}${nm.time?', '+nm.time:''}</b> · ${esc(meetTitle(f,nm))} · ${esc(who||'')} · ${fmtH(Number(nm.hours)||0)}`:'Дата следующей встречи будет согласована.'}</div>
+    ${f.tags.length?`<h3>Особенности работы</h3><div style="font-size:14px">${f.tags.map(esc).join(' · ')}</div>`:''}
+    <div class="foot">Семейное наследие — это не только то, что мы передаём следующим поколениям. Это то, к чему мы готовим следующие поколения.<br>Галия Нурбекова, соучредитель TUMAR Family Office</div>
+  </article>`;
+}
+
+/* ================= Календарь ================= */
+function vCalendar(){
+  const t=parseD(today());
+  if(!calCursor) calCursor = {y:t.getFullYear(), m:t.getMonth()};
+  const {y,m}=calCursor;
+  const first=new Date(y,m,1); const offset=(first.getDay()+6)%7; const start=new Date(y,m,1-offset);
+  const all=[]; S.families.forEach(f=>f.meetings.forEach(mt=>all.push({f,m:mt})));
+  const byDate={}; all.filter(x=>x.m.date).forEach(x=>(byDate[x.m.date] ||= []).push(x));
+  Object.values(byDate).forEach(a=>a.sort((p,q)=>(p.m.time||'99').localeCompare(q.m.time||'99')));
+  let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="dh">${d}</div>`).join('');
+  const weeks = Math.ceil((offset + new Date(y,m+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i); const k=iso(d);
+    const evs=(byDate[k]||[]).map(({f,m:mt})=>`<div class="ev ${mt.status}" data-go="#/family/${f.id}/meetings" title="${esc(f.name+': '+meetTitle(f,mt))}">${mt.time?mt.time+' ':''}${esc(f.name)} · ${esc(meetTitle(f,mt))}</div>`).join('');
+    cells+=`<div class="dc ${d.getMonth()!==m?'out':''} ${k===today()?'today':''}"><div class="n">${d.getDate()}</div>${evs}</div>`;
+  }
+  const nodate = all.filter(x=>!x.m.date && x.m.status==='planned');
+  const ndList = nodate.length ? `<div class="tbl-wrap"><table><thead><tr><th>Семья</th><th>Встреча</th><th>Этап</th><th>Часы</th></tr></thead><tbody>${nodate.map(({f,m:mt})=>`<tr class="link" data-go="#/family/${f.id}/meetings"><td><b>${esc(f.name)}</b></td><td>${esc(meetTitle(f,mt))}${mt.memberId?` <span class="muted small">· ${esc(memberName(f,mt.memberId)||'')}</span>`:''}</td><td>${mt.stage}</td><td>${fmtH(Number(mt.hours)||0)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Все встречи имеют дату</div>';
+  return `<div class="head"><div><h1>Календарь</h1><div class="sub">Все встречи всех семей</div></div><button class="btn" data-act="ics-all">Экспорт всех встреч .ics</button></div>
+    <div class="card"><div class="card-h"><div class="row"><button class="btn sm" data-act="cal-prev" aria-label="Предыдущий месяц">←</button><h2 style="min-width:170px;text-align:center">${MONTHS_N[m]} ${y}</h2><button class="btn sm" data-act="cal-next" aria-label="Следующий месяц">→</button></div><button class="btn sm ghost" data-act="cal-today">Сегодня</button></div>
+    <div class="cal">${cells}</div></div>
+    <div class="card"><div class="card-h"><h2>Встречи без даты</h2><span class="muted small">${nodate.length}</span></div>${ndList}</div>`;
+}
+
+/* ================= Данные ================= */
+function vData(){
+  const n=S.families.length, mt=S.families.reduce((a,f)=>a+f.meetings.length,0);
+  return `<div class="head"><div><h1>Данные</h1><div class="sub">В браузере: ${n} сем., ${mt} встреч</div></div></div>
+    <div class="notice" style="margin-bottom:16px">Данные хранятся только в этом браузере на этом устройстве. Перед сменой устройства или очисткой браузера обязательно сохраните резервную копию.</div>
+    <div class="docbox">
+      <div class="card" style="margin:0"><h3>Резервная копия</h3><p class="muted small">Файл JSON со всеми семьями, встречами и записями.</p><button class="btn primary" data-act="backup">Скачать копию</button></div>
+      <div class="card" style="margin:0"><h3>Восстановление</h3><p class="muted small">Заменяет текущие данные содержимым файла копии.</p><button class="btn" data-act="restore">Загрузить из файла</button></div>
+      <div class="card" style="margin:0"><h3>Пример семьи</h3><p class="muted small">Добавляет демонстрационную семью с заполненными этапами и встречами.</p><button class="btn" data-act="demo">Добавить пример</button></div>
+      <div class="card" style="margin:0"><h3>Полная очистка</h3><p class="muted small">Удаляет все данные панели из этого браузера.</p><button class="btn danger" data-act="clear">Очистить всё</button></div>
+    </div>`;
+}
+function demoFamily(){
+  const f=buildFamily('Семья Ахметовых (пример)',2,4); const t=today();
+  const names=['Ерлан','Айгерим','Алихан','Амина','Динара','Тимур'];
+  f.members.forEach((m,i)=>{ m.name=names[i]; m.email = i<2 ? `${['erlan','aigerim'][i]}@example.com` : ''; });
+  f.members.forEach((m,i)=>{ m.survey = i<3 ? {status: i===0?'analyzed':'received', date:addDays(t,-12+i), link:''} : i===3 ? {status:'sent', date:addDays(t,-9), link:''} : {status:'sent', date:addDays(t,-2), link:''}; });
+  f.nda={status:'signed',date:addDays(t,-20)}; f.contract={status:'sent',date:addDays(t,-18)};
+  ['i1','i2','i3','i4','ii2'].forEach(k=>f.checks[k]=true);
+  f.tags=['Встречи по субботам','Часть сессий онлайн','Дети говорят на двух языках'];
+  f.notes='Демонстрационная запись. Внутренние заметки семье не показываются.';
+  const fam1=f.meetings.find(m=>m.title.endsWith('сессия 1')); Object.assign(fam1,{date:addDays(t,-21),time:'11:00',status:'done'});
+  const adults=f.meetings.filter(m=>m.title.includes('взрослого'));
+  Object.assign(adults[0],{date:addDays(t,-10),time:'10:00',status:'done'}); Object.assign(adults[1],{date:addDays(t,-8),time:'15:00',status:'done'});
+  const kids=f.meetings.filter(m=>m.title.includes('ребёнка'));
+  Object.assign(kids[0],{date:addDays(t,2),time:'16:00'}); Object.assign(kids[1],{date:addDays(t,5),time:'16:00'});
+  const s2=f.meetings.find(m=>m.title.endsWith('сессия 2')); Object.assign(s2,{date:addDays(t,9),time:'11:00'});
+  f.mailings=[
+    {id:uid(),date:addDays(t,-20),type:'NDA',to:'Ерлан, Айгерим',subject:'Соглашение о конфиденциальности',status:'replied'},
+    {id:uid(),date:addDays(t,-18),type:'Договор',to:'Ерлан',subject:'Договор на программу',status:'waiting'},
+    {id:uid(),date:addDays(t,-12),type:'Анкета',to:'Все участники',subject:'Анкеты для диагностики',status:'waiting'},
+  ];
+  return f;
+}
+
+/* ================= События ================= */
+document.addEventListener('click', e=>{
+  const go = e.target.closest('[data-go]');
+  const a = e.target.closest('[data-act]');
+  if(a){ e.preventDefault(); act(a.dataset.act, a); return; }
+  if(go && !e.target.closest('input,select,textarea,a,button')){ location.hash = go.dataset.go; }
+});
+function act(name, el){
+  const r=route(), f=r.page==='family'?fam(r.id):null;
+  switch(name){
+    case 'new-family': openNew(); break;
+    case 'demo': S.families.push(demoFamily()); save(); toast('Пример семьи добавлен'); location.hash='#/overview'; render(); break;
+    case 'add-member': f.members.push(newMember('', 'child')); save(); render(); break;
+    case 'del-member': {
+      const m=f.members.find(x=>x.id===el.dataset.id); const cnt=f.meetings.filter(x=>x.memberId===m.id).length;
+      if(!confirm(`Удалить участника «${m.name||'без имени'}»?${cnt?` Вместе с ним удалятся его встречи (${cnt}).`:''}`)) return;
+      f.members=f.members.filter(x=>x.id!==m.id); f.meetings=f.meetings.filter(x=>x.memberId!==m.id); save(); render(); break; }
+    case 'add-mail': f.mailings.push({id:uid(),date:today(),type:'Анкета',to:'',subject:'',status:'sent'}); save(); render(); break;
+    case 'del-mail': f.mailings=f.mailings.filter(x=>x.id!==el.dataset.id); save(); render(); break;
+    case 'add-meet': f.meetings.push(newMeeting({stage: currentStage(f)?.id || 'V'})); save(); render(); break;
+    case 'del-meet': if(!confirm('Удалить встречу?')) return; f.meetings=f.meetings.filter(x=>x.id!==el.dataset.id); save(); render(); break;
+    case 'ics-family': exportICS(f.meetings.map(m=>({f,m})), `${slug(f.name)}.ics`); break;
+    case 'ics-all': exportICS(S.families.flatMap(f=>f.meetings.map(m=>({f,m}))), 'tumar-vse-vstrechi.ics'); break;
+    case 'print': window.print(); break;
+    case 'del-tag': f.tags.splice(Number(el.dataset.i),1); save(); render(); break;
+    case 'del-family':
+      if(!confirm(`Удалить семью «${f.name}» со всеми данными? Отменить нельзя.`)) return;
+      S.families=S.families.filter(x=>x.id!==f.id); save(); toast('Семья удалена'); location.hash='#/families'; break;
+    case 'cal-prev': calCursor.m--; if(calCursor.m<0){calCursor.m=11;calCursor.y--;} render(); break;
+    case 'cal-next': calCursor.m++; if(calCursor.m>11){calCursor.m=0;calCursor.y++;} render(); break;
+    case 'cal-today': calCursor=null; render(); break;
+    case 'backup': download(`tumar-backup-${today()}.json`, JSON.stringify(S,null,2), 'application/json'); toast('Резервная копия сохранена'); break;
+    case 'restore': document.getElementById('fileRestore').click(); break;
+    case 'clear':
+      if(!confirm('Удалить ВСЕ данные панели из этого браузера? Без резервной копии восстановить их будет нельзя.')) return;
+      if(prompt('Для подтверждения введите слово УДАЛИТЬ')!=='УДАЛИТЬ'){ toast('Очистка отменена'); return; }
+      S={version:1,families:[]}; save(); toast('Данные очищены'); location.hash='#/overview'; render(); break;
+  }
+}
+const slug = s => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'') || 'semya';
+document.addEventListener('change', e=>{
+  const el=e.target, k=el.dataset.ch; if(!k) return;
+  const r=route(), f=fam(r.id); if(!f) return;
+  const v=el.type==='checkbox'?el.checked:el.value;
+  const m = el.dataset.id ? (f.members.find(x=>x.id===el.dataset.id) || f.mailings.find(x=>x.id===el.dataset.id) || f.meetings.find(x=>x.id===el.dataset.id)) : null;
+  switch(k){
+    case 'check': f.checks[el.dataset.item]=v; break;
+    case 'mem': m[el.dataset.k]=v; break;
+    case 'mem-link': m.survey.link=v.trim(); break;
+    case 'survey': m.survey.status=v; m.survey.date= v==='none' ? '' : today(); break;
+    case 'doc': f[el.dataset.doc].status=v; f[el.dataset.doc].date= v==='none' ? '' : today(); break;
+    case 'doc-date': f[el.dataset.doc].date=v; break;
+    case 'mail': m[el.dataset.k]=v; break;
+    case 'meet': m[el.dataset.k]= el.dataset.k==='hours' ? Math.max(0, Number(v)||0) : v; break;
+    case 'fam-name': f.name=v.trim()||f.name; break;
+    case 'fam-notes': f.notes=v; break;
+  }
+  save(); render();
+});
+document.addEventListener('submit', e=>{
+  if(e.target.dataset.form==='tag'){ e.preventDefault(); const f=fam(route().id); const v=e.target.tag.value.trim(); if(v){ f.tags.push(v); save(); render(); document.querySelector('[data-form=tag] input')?.focus(); } }
+});
+document.getElementById('fileRestore').addEventListener('change', async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  try{
+    const d=JSON.parse(await file.text());
+    if(!d || !Array.isArray(d.families)) throw new Error('format');
+    if(!confirm(`Заменить текущие данные копией (${d.families.length} сем.)?`)) return;
+    S=normalize(d); save(); toast('Данные восстановлены'); location.hash='#/overview'; render();
+  }catch(err){ toast('Файл не похож на резервную копию панели'); }
+});
+
+/* ================= Диалог «Новая семья» ================= */
+const dlg=document.getElementById('dlgNew'), formNew=document.getElementById('formNew');
+function updHours(){
+  const p=clamp(+formNew.parents.value,1,4), c=clamp(+formNew.children.value,0,8);
+  const h=p*HOURS.parent+c*HOURS.child+6*HOURS.family;
+  document.getElementById('newHours').textContent=`Будет создано встреч: ${p+c+6}, объём ${fmtH(h)} (по КП: ${NORM_HOURS} ч).`;
+}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,isNaN(n)?a:n));
+formNew.addEventListener('input', updHours);
+function openNew(){ formNew.reset(); updHours(); dlg.showModal(); formNew.elements.name.focus(); }
+dlg.addEventListener('close', ()=>{
+  if(dlg.returnValue!=='ok') return;
+  const name=formNew.elements.name.value.trim(); if(!name) return;
+  const f=buildFamily(name, clamp(+formNew.parents.value,1,4), clamp(+formNew.children.value,0,8));
+  S.families.push(f); save(); toast('Семья создана'); location.hash=`#/family/${f.id}/members`;
+});
+
+window.addEventListener('storage', e=>{ if(e.key===KEY){ S=load(); render(); } });
+render();
+</script>
+</body>
+</html>
